@@ -1,0 +1,41 @@
+[project]
+name = "call_me_maybe"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "fire",
+    "tqdm",
+    "pytest",
+    "pydantic",
+    "mypy",
+    "flake8",
+]
+
+[tool.uv.workspace]
+members = ["llm_sdk"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "types-tqdm>=4.70.0.20260906",
+]
+
+[tool.uv.sources]
+llm_sdk = { workspace = true }
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.mypy.overrides]]
+module = "llm_sdk.*"
+ignore_errors = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]  

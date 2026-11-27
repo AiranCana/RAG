@@ -1,0 +1,31 @@
+Ruta recomendada para completarlo
+Fase 0: Preparación
+Lee todo el subject. Crea el repo con la estructura de carpetas, inicializa con uv, y deja listos .gitignore, Makefile y configuración de flake8/mypy desde el principio (es mucho más fácil que arreglarlo al final).
+Fase 1: Modelos de datos
+Implementa los modelos pydantic primero. Son el "contrato" entre etapas y evitan sorpresas con el formato de salida.
+Fase 2: Explorar el corpus
+Antes de escribir el indexador, mira qué hay en data/raw/vllm-0.10.1: qué extensiones existen, cuáles aportan valor (.py, .md, quizá .rst, .txt) y cuáles son ruido (binarios, imágenes, lockfiles). Decidir qué no indexar mejora precisión y velocidad.
+Fase 3: Chunking
+Implementa las dos estrategias. Puntos clave:
+
+Código Python: respetar fronteras lógicas (funciones, clases) en vez de cortar a ciegas.
+Markdown: respetar encabezados y párrafos.
+En ambos casos, guardar la posición en caracteres de cada chunk dentro del archivo original, porque la evaluación se basa en solapamiento de rangos.
+Garantizar que ningún chunk supere el máximo (¿qué haces con una función de 5000 caracteres?).
+
+Fase 4: Índice y recuperación
+Elige BM25 o TF-IDF. Piensa en la tokenización: el subject avisa de que las preguntas parafrasean ideas o citan identificadores literales. Decide cómo tratar snake_case, CamelCase, mayúsculas, stopwords, etc. Persiste el índice en disco para no recalcularlo en cada consulta.
+Fase 5: CLI de búsqueda
+Implementa index, search y search_dataset con Fire y tqdm. Maneja los casos degenerados desde ya.
+Fase 6: Evaluación propia
+Implementa evaluate calculando recall@k con el criterio de solapamiento (IoU ≥ 0.05, mismo archivo). Con ella iterarás.
+Fase 7: Optimización de recall
+Aquí está el grueso del trabajo. Experimenta con tamaño de chunk, solapamiento entre chunks, tokenización, parámetros de BM25, ponderar nombres de fichero/ruta, etc. Anota los resultados de cada experimento: los necesitarás para el README.
+Fase 8: Generación
+Carga Qwen3-0.6B, diseña el prompt (instrucción de responder solo con el contexto dado), controla el presupuesto de tokens, y valida la salida con pydantic. Implementa answer y answer_dataset.
+Fase 9: Robustez y calidad
+Prueba entradas absurdas, ficheros faltantes, JSON roto. Ejecuta make lint hasta que pase limpio. Comprueba tiempos (indexado < 5 min, 200 preguntas < 90 s).
+Fase 10: README y entrega
+Redacta el README con todas las secciones y con tus números reales de recall. Verifica que el repo no contiene datos pesados ni pesos.
+Fase 11 (opcional): Bonus
+Solo si lo obligatorio es sólido. Los más rentables suelen ser caché y embeddings, y el híbrido se apoya en ambos.
