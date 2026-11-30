@@ -1,6 +1,4 @@
 Ruta recomendada para completarlo
-Fase 0: Preparación
-Lee todo el subject. Crea el repo con la estructura de carpetas, inicializa con uv, y deja listos .gitignore, Makefile y configuración de flake8/mypy desde el principio (es mucho más fácil que arreglarlo al final).
 Fase 1: Modelos de datos
 Implementa los modelos pydantic primero. Son el "contrato" entre etapas y evitan sorpresas con el formato de salida.
 Fase 2: Explorar el corpus
